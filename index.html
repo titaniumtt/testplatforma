@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TestPlatforma — Yangi Asr Universiteti</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .search-bar {
+      max-width: 500px;
+      position: relative;
+    }
+    .search-bar input {
+      padding-left: 42px;
+      border-radius: 24px;
+      font-size: 15px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="site-logo">
+      <div class="logo-icon">🎓</div>
+      <div class="logo-text">
+        <h1>TestPlatforma</h1>
+        <p>Yangi Asr Universiteti</p>
+      </div>
+    </a>
+    <nav class="header-nav">
+      <a href="teacher.html" class="btn btn-secondary">👨‍🏫 O'qituvchi kabineti</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <h2>📚 Bilimingizni sinab ko'ring!</h2>
+    <p>Kiberpedagogika va axborot texnologiyalari bo'yicha testlar to'plami. Testni tanlang va boshlang.</p>
+    <div class="search-bar" style="margin:0 auto">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" class="form-control" placeholder="Test nomi bo'yicha qidirish...">
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num" id="statTests">0</div>
+        <div class="hero-stat-label">Testlar</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num" id="statQuestions">0</div>
+        <div class="hero-stat-label">Savollar</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num" id="statAttempts">0</div>
+        <div class="hero-stat-label">Urinishlar</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTS -->
+<main>
+  <div class="container">
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">📝 Mavjud testlar</h2>
+      </div>
+
+      <div class="tests-grid" id="testsGrid">
+        <!-- Filled by JS -->
+      </div>
+
+      <div id="emptyState" class="empty-state" style="display:none">
+        <div class="empty-icon">📭</div>
+        <h3>Testlar topilmadi</h3>
+        <p>Qidiruv so'zini o'zgartiring yoki o'qituvchiga murojaat qiling.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <p>© 2025 Yangi Asr Universiteti · Kiberpedagogika markazi &nbsp;|&nbsp;
+    <a href="teacher.html">O'qituvchi kabineti</a>
+  </p>
+</footer>
+
+<script src="js/storage.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>

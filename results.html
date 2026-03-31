@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Natijalar — TestPlatforma</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="site-logo">
+      <div class="logo-icon">🎓</div>
+      <div class="logo-text">
+        <h1>TestPlatforma</h1>
+        <p>Yangi Asr Universiteti</p>
+      </div>
+    </a>
+  </div>
+</header>
+
+<main class="results-page" id="resultsPage">
+  <!-- Filled by JS -->
+</main>
+
+<footer class="site-footer">
+  <p>© 2025 Yangi Asr Universiteti · Kiberpedagogika markazi</p>
+</footer>
+
+<script src="js/storage.js"></script>
+<script src="js/certificate.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const result = Storage.getLastResult();
+  if (!result) {
+    window.location.href = 'index.html';
+    return;
+  }
+  renderResults(result);
+});
+
+function renderResults(r) {
+  const page = document.getElementById('resultsPage');
+  const passClass = r.passed ? 'passed' : 'failed';
+  const passIcon = r.passed ? '🏆' : '😔';
+  const passMsg = r.passed ? 'Tabriklaymiz! Siz testni muvaffaqiyatli topshirdingiz!' : 'Siz testdan o\'ta olmadingiz. Qayta urinib ko\'ring!';
+
+  const totalQ = r.questionResults ? r.questionResults.length : 0;
+  const correctQ = r.questionResults ? r.questionResults.filter(q => q.isCorrect).length : 0;
+  const openQ = r.questionResults ? r.questionResults.filter(q => q.type === 'open').length : 0;
+
+  const timeTakenStr = r.timeTaken
+    ? `${Math.floor(r.timeTaken / 60)}m ${r.timeTaken % 60}s`
+    : '—';
+
+  page.innerHTML = `
+    <div class="result-card fade-in">
+      <div class="result-header ${passClass}">
+        <div class="score-circle">
+          <span class="score-number">${r.score}</span>
+          <span class="score-percent">%</span>
+        </div>
+        <div style="font-size:32px;margin-bottom:8px">${passIcon}</div>
+        <div class="student-name">${esc(r.studentName)}</div>
+        <h2>${r.passed ? 'Test muvaffaqiyatli topshirildi!' : 'Test topshirilmadi'}</h2>
+        <p>${passMsg}</p>
+        <p style="margin-top:8px;font-size:14px;opacity:0.75">${esc(r.testTitle)}</p>
+      </div>
+
+      <div class="result-body">
+        <div class="result-stats">
+          <div class="stat-item">
+            <div class="stat-value">${correctQ}</div>
+            <div class="stat-label">To'g'ri javoblar</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">${totalQ}</div>
+            <div class="stat-label">Jami savollar</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">${timeTakenStr}</div>
+            <div class="stat-label">Sarflangan vaqt</div>
+          </div>
+        </div>
+
+        ${r.timeout ? `<div class="alert alert-warning">⚠️ Vaqt tugaganligi sababli test avtomatik yakunlandi.</div>` : ''}
+        ${openQ > 0 ? `<div class="alert alert-info">ℹ️ ${openQ} ta ochiq savol o'qituvchi tomonidan ko'rib chiqiladi va baholanadi.</div>` : ''}
+
+        <!-- Question breakdown -->
+        <div style="margin-bottom:24px">
+          <h3 style="font-size:16px;font-weight:700;color:var(--primary-dark);margin-bottom:14px">📋 Javoblar tahlili</h3>
+          ${buildBreakdown(r.questionResults)}
+        </div>
+
+        <div class="result-actions">
+          <a href="index.html" class="btn btn-outline">← Bosh sahifa</a>
+          <a href="index.html" class="btn btn-ghost" onclick="retakeTest('${r.testId}');return false">🔄 Qayta topshirish</a>
+          ${r.passed ? `<button class="btn btn-success" onclick="showCertificate()">🏅 Sertifikat olish</button>` : ''}
+        </div>
+
+        <!-- Certificate Section -->
+        ${r.passed ? `
+        <div class="cert-section" id="certSection" style="display:none">
+          <h3>🏅 Sertifikat</h3>
+          <p>Sertifikatingizni yuklab olish uchun tugmani bosing.</p>
+          <canvas id="certificateCanvas" style="max-width:100%;border-radius:12px;box-shadow:var(--shadow-lg)"></canvas>
+          <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap">
+            <button class="btn btn-success btn-lg" onclick="downloadCert()">⬇ PNG yuklab olish</button>
+            <button class="btn btn-outline" onclick="printCert()">🖨 Chop etish</button>
+          </div>
+        </div>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function buildBreakdown(questionResults) {
+  if (!questionResults || questionResults.length === 0) return '<p style="color:var(--text-secondary)">Ma\'lumot yo\'q</p>';
+
+  return questionResults.map((qr, i) => {
+    if (qr.type === 'closed') {
+      const userOpt = qr.userAnswer !== null ? qr.options[qr.userAnswer] : null;
+      const correctOpt = qr.options[qr.correctAnswer];
+      const icon = qr.isCorrect ? '✅' : qr.userAnswer === null ? '⬜' : '❌';
+      const color = qr.isCorrect ? 'var(--success)' : qr.userAnswer === null ? 'var(--text-secondary)' : 'var(--error)';
+
+      return `
+        <div style="padding:12px 16px;border-radius:8px;border:1px solid var(--border);margin-bottom:8px;background:white">
+          <p style="font-size:13px;font-weight:600;margin-bottom:6px;color:#37474F">${i + 1}. ${esc(qr.question)}</p>
+          <p style="font-size:13px;color:${color}">${icon} ${userOpt ? esc(userOpt) : 'Javob berilmagan'}</p>
+          ${!qr.isCorrect ? `<p style="font-size:12px;color:var(--success);margin-top:4px">✓ To'g'ri javob: ${esc(correctOpt)}</p>` : ''}
+        </div>
+      `;
+    } else {
+      const userAnswer = qr.userAnswer || '';
+      return `
+        <div style="padding:12px 16px;border-radius:8px;border:1px solid #E1BEE7;margin-bottom:8px;background:#FAFAFA">
+          <p style="font-size:13px;font-weight:600;margin-bottom:6px;color:#37474F">${i + 1}. ${esc(qr.question)}</p>
+          <p style="font-size:12px;color:#6A1B9A;margin-bottom:4px">✍️ Ochiq savol — o'qituvchi baholaydi</p>
+          ${userAnswer ? `<p style="font-size:13px;color:#263238;background:#F3E5F5;padding:8px 12px;border-radius:6px">${esc(userAnswer)}</p>` : '<p style="font-size:13px;color:var(--text-secondary);font-style:italic">Javob berilmagan</p>'}
+        </div>
+      `;
+    }
+  }).join('');
+}
+
+function retakeTest(testId) {
+  window.location.href = `test.html?id=${testId}`;
+}
+
+let certDrawn = false;
+
+function showCertificate() {
+  const certSection = document.getElementById('certSection');
+  if (!certSection) return;
+  certSection.style.display = 'block';
+  certSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  if (!certDrawn) {
+    certDrawn = true;
+    const r = Storage.getLastResult();
+    const canvas = document.getElementById('certificateCanvas');
+    const date = new Date(r.completedAt).toLocaleDateString('uz-UZ', {
+      day: '2-digit', month: 'long', year: 'numeric'
+    });
+
+    Certificate.draw(canvas, {
+      studentName: r.studentName,
+      testTitle: r.testTitle,
+      score: r.score,
+      date: date
+    });
+  }
+}
+
+function downloadCert() {
+  const r = Storage.getLastResult();
+  const canvas = document.getElementById('certificateCanvas');
+  const fname = `sertifikat_${r.studentName.replace(/\s+/g, '_')}.png`;
+  Certificate.download(canvas, fname);
+}
+
+function printCert() {
+  const canvas = document.getElementById('certificateCanvas');
+  const win = window.open('');
+  win.document.write(`
+    <html><head><title>Sertifikat</title>
+    <style>body{margin:0;padding:0;display:flex;justify-content:center;align-items:center;min-height:100vh}
+    img{max-width:100%;}</style></head>
+    <body><img src="${canvas.toDataURL('image/png')}" onload="window.print();window.close()"></body></html>
+  `);
+  win.document.close();
+}
+
+function esc(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+</script>
+</body>
+</html>

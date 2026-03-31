@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>O'qituvchi kabineti — TestPlatforma</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="site-logo">
+      <div class="logo-icon">🎓</div>
+      <div class="logo-text">
+        <h1>TestPlatforma</h1>
+        <p>O'qituvchi kabineti</p>
+      </div>
+    </a>
+    <nav class="header-nav" id="panelHeaderNav" style="display:none">
+      <a href="index.html" class="btn btn-secondary">🏠 Bosh sahifa</a>
+      <button class="btn btn-ghost" style="color:white;border-color:rgba(255,255,255,0.4)" onclick="logout()">🚪 Chiqish</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ===== LOGIN SECTION ===== -->
+<div id="loginSection" class="login-page">
+  <div class="login-card fade-in">
+    <div class="login-icon">👨‍🏫</div>
+    <h2>O'qituvchi kabineti</h2>
+    <p class="subtitle">Kirish uchun login va parolingizni kiriting</p>
+
+    <div id="loginError" class="alert alert-error" style="display:none"></div>
+
+    <div class="form-group">
+      <label class="form-label" for="loginInput">Login</label>
+      <input type="text" id="loginInput" class="form-control" placeholder="admin" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="passInput">Parol</label>
+      <input type="password" id="passInput" class="form-control" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn btn-primary btn-block btn-lg" onclick="login()" style="margin-top:8px">🔐 Kirish</button>
+
+    <div class="divider"></div>
+    <p style="font-size:13px;color:var(--text-secondary);text-align:center">
+      Standart: login <strong>admin</strong> / parol <strong>admin123</strong>
+    </p>
+  </div>
+</div>
+
+<!-- ===== PANEL SECTION ===== -->
+<div id="panelSection" style="display:none" class="teacher-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-user">
+      <div class="user-avatar">👤</div>
+      <div class="user-name" id="teacherName">—</div>
+      <div class="user-role">O'qituvchi</div>
+    </div>
+    <ul class="sidebar-nav">
+      <li><a id="nav_dashboard" onclick="showTab('dashboard');return false" href="#">
+        <span class="nav-icon">📊</span> Dashboard
+      </a></li>
+      <li><a id="nav_tests" onclick="showTab('tests');return false" href="#">
+        <span class="nav-icon">📝</span> Testlar ro'yxati
+      </a></li>
+      <li><a id="nav_create" onclick="showTab('create');return false" href="#">
+        <span class="nav-icon">➕</span> Yangi test
+      </a></li>
+      <li><a id="nav_import" onclick="showTab('import');return false" href="#">
+        <span class="nav-icon">📥</span> Import
+      </a></li>
+      <li><a id="nav_results" onclick="showTab('results');return false" href="#">
+        <span class="nav-icon">📈</span> Natijalar
+      </a></li>
+      <li><a id="nav_settings" onclick="showTab('settings');return false" href="#">
+        <span class="nav-icon">⚙️</span> Sozlamalar
+      </a></li>
+    </ul>
+  </aside>
+
+  <!-- CONTENT AREA -->
+  <div class="teacher-content">
+
+    <!-- MOBILE NAV -->
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border)" class="mobile-tabs">
+      <button class="btn btn-sm btn-ghost" onclick="showTab('dashboard')">📊</button>
+      <button class="btn btn-sm btn-ghost" onclick="showTab('tests')">📝 Testlar</button>
+      <button class="btn btn-sm btn-ghost" onclick="showTab('create')">➕ Yangi</button>
+      <button class="btn btn-sm btn-ghost" onclick="showTab('import')">📥 Import</button>
+      <button class="btn btn-sm btn-ghost" onclick="showTab('results')">📈 Natijalar</button>
+      <button class="btn btn-sm btn-ghost" onclick="showTab('settings')">⚙️</button>
+    </div>
+
+    <!-- ── DASHBOARD ── -->
+    <div class="teacher-tab active" id="tab_dashboard">
+      <h2 style="font-size:22px;font-weight:800;color:var(--primary-dark);margin-bottom:24px">📊 Dashboard</h2>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-card-icon">📝</div>
+          <div>
+            <div class="stat-card-num" id="dashTestCount">0</div>
+            <div class="stat-card-label">Testlar</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon">👥</div>
+          <div>
+            <div class="stat-card-num" id="dashResultCount">0</div>
+            <div class="stat-card-label">Urinishlar</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon">❓</div>
+          <div>
+            <div class="stat-card-num" id="dashQCount">0</div>
+            <div class="stat-card-label">Savollar</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon">📈</div>
+          <div>
+            <div class="stat-card-num" id="dashAvgScore">—</div>
+            <div class="stat-card-label">O'rtacha ball</div>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="font-size:17px;font-weight:700;color:var(--primary-dark);margin-bottom:14px">🕐 Oxirgi natijalar</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Talaba</th>
+              <th>Test</th>
+              <th>Ball</th>
+              <th>Holat</th>
+              <th>Sana</th>
+            </tr>
+          </thead>
+          <tbody id="recentResults">
+            <tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-secondary)">Natijalar yo'q</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── TESTS LIST ── -->
+    <div class="teacher-tab" id="tab_tests">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+        <h2 style="font-size:22px;font-weight:800;color:var(--primary-dark)">📝 Testlar ro'yxati</h2>
+        <button class="btn btn-primary" onclick="showTab('create')">➕ Yangi test</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Test nomi</th>
+              <th>Savollar</th>
+              <th>Vaqt</th>
+              <th>Urinishlar</th>
+              <th>Holat</th>
+              <th>Amallar</th>
+            </tr>
+          </thead>
+          <tbody id="testListBody">
+            <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-secondary)">Yuklanmoqda...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── CREATE TEST ── -->
+    <div class="teacher-tab" id="tab_create">
+      <div id="createAlert" class="alert" style="display:none"></div>
+
+      <div class="builder-card">
+        <div class="builder-card-header">
+          <h2 id="createTabTitle">Yangi test yaratish</h2>
+          <button class="btn btn-secondary btn-sm" onclick="cancelEdit()">✕ Bekor qilish</button>
+        </div>
+        <div class="builder-card-body">
+
+          <!-- Test meta -->
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Test nomi *</label>
+              <input type="text" id="testTitleInput" class="form-control" placeholder="Masalan: Kiberpedagogika asoslari">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tavsif</label>
+              <input type="text" id="testDescInput" class="form-control" placeholder="Qisqacha tavsif">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">⏱ Vaqt (daqiqada)</label>
+              <input type="number" id="testTimeLimitInput" class="form-control" value="20" min="1" max="180">
+            </div>
+            <div class="form-group">
+              <label class="form-label">✅ O'tish bali (%)</label>
+              <input type="number" id="testPassScoreInput" class="form-control" value="60" min="1" max="100">
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Questions -->
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+            <h3 style="font-size:16px;font-weight:700;color:var(--primary-dark)">Savollar</h3>
+            <button type="button" class="btn btn-outline btn-sm" onclick="addQuestion()">＋ Savol qo'shish</button>
+          </div>
+
+          <div id="questionsContainer">
+            <!-- Questions added by JS -->
+          </div>
+
+          <div style="margin-top:8px">
+            <button type="button" class="btn btn-outline btn-sm" onclick="addQuestion()">＋ Yana savol qo'shish</button>
+          </div>
+
+          <div class="divider"></div>
+          <div style="display:flex;gap:12px;justify-content:flex-end">
+            <button class="btn btn-ghost" onclick="cancelEdit()">Bekor qilish</button>
+            <button class="btn btn-success btn-lg" onclick="saveTest()">💾 Testni saqlash</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── IMPORT ── -->
+    <div class="teacher-tab" id="tab_import">
+      <h2 style="font-size:22px;font-weight:800;color:var(--primary-dark);margin-bottom:24px">📥 Test importi</h2>
+      <div id="importAlert" class="alert" style="display:none"></div>
+
+      <div class="builder-card" style="margin-bottom:24px">
+        <div class="builder-card-header">
+          <h2>📁 Fayldan import</h2>
+        </div>
+        <div class="builder-card-body">
+          <div class="import-drop" onclick="document.getElementById('importFileInput').click()">
+            <div style="font-size:40px">📂</div>
+            <p><strong>JSON faylni tanlang</strong></p>
+            <p>yoki bu yerga bosing</p>
+          </div>
+          <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="handleImportFile(this)">
+        </div>
+      </div>
+
+      <div class="builder-card" style="margin-bottom:24px">
+        <div class="builder-card-header">
+          <h2>📋 Matndan import (JSON)</h2>
+        </div>
+        <div class="builder-card-body">
+          <div class="form-group">
+            <textarea id="importTextarea" class="form-control" rows="10"
+              placeholder='{"title": "Test nomi", "description": "Tavsif", "timeLimit": 20, "passingScore": 60, "questions": [{"type": "closed", "question": "Savol matni?", "options": ["Variant A", "Variant B", "Variant C", "Variant D"], "correctAnswer": 0, "points": 1}, {"type": "open", "question": "Ochiq savol matni?", "points": 2}]}'></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="importFromText()">📥 Import qilish</button>
+        </div>
+      </div>
+
+      <div class="builder-card">
+        <div class="builder-card-header">
+          <h2>📖 JSON format namunasi</h2>
+        </div>
+        <div class="builder-card-body">
+          <pre style="background:var(--bg);padding:16px;border-radius:8px;font-size:13px;overflow-x:auto;color:#263238"><code>{
+  "title": "Test nomi",
+  "description": "Test haqida qisqacha ma'lumot",
+  "timeLimit": 20,
+  "passingScore": 60,
+  "questions": [
+    {
+      "type": "closed",
+      "question": "Savol matni?",
+      "options": ["Variant A", "Variant B", "Variant C", "Variant D"],
+      "correctAnswer": 0,
+      "points": 1
+    },
+    {
+      "type": "open",
+      "question": "Ochiq savol matni?",
+      "points": 2
+    }
+  ]
+}</code></pre>
+          <p style="font-size:13px;color:var(--text-secondary);margin-top:12px">
+            <strong>type:</strong> "closed" (variantli) yoki "open" (matn kiritish)<br>
+            <strong>correctAnswer:</strong> to'g'ri variantning indeksi (0 dan boshlanadi)<br>
+            <strong>points:</strong> savol uchun ballar soni
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── RESULTS ── -->
+    <div class="teacher-tab" id="tab_results">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px">
+        <h2 style="font-size:22px;font-weight:800;color:var(--primary-dark)">📈 Natijalar</h2>
+        <select id="resultTestFilter" class="form-control" style="width:auto;max-width:280px">
+          <option value="">Barcha testlar</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Talaba</th>
+              <th>Test</th>
+              <th>Ball</th>
+              <th>Holat</th>
+              <th>Vaqt</th>
+              <th>Sana</th>
+            </tr>
+          </thead>
+          <tbody id="resultsTbody">
+            <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-secondary)">Natijalar yo'q</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS ── -->
+    <div class="teacher-tab" id="tab_settings">
+      <h2 style="font-size:22px;font-weight:800;color:var(--primary-dark);margin-bottom:24px">⚙️ Sozlamalar</h2>
+      <div id="settingsAlert" class="alert" style="display:none"></div>
+
+      <div class="builder-card" style="margin-bottom:24px">
+        <div class="builder-card-header">
+          <h2>👥 O'qituvchilar boshqaruvi</h2>
+        </div>
+        <div class="builder-card-body">
+          <h3 style="font-size:15px;font-weight:700;margin-bottom:14px">Yangi o'qituvchi qo'shish</h3>
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">Ism Familiya</label>
+              <input type="text" id="newTeacherName" class="form-control" placeholder="Sardor Umarov">
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">Login</label>
+              <input type="text" id="newTeacherLogin" class="form-control" placeholder="s.umarov">
+            </div>
+          </div>
+          <div class="form-group" style="margin-top:12px">
+            <label class="form-label">Parol</label>
+            <input type="password" id="newTeacherPass" class="form-control" placeholder="••••••••">
+          </div>
+          <button class="btn btn-success" onclick="addTeacher()">➕ Qo'shish</button>
+
+          <div class="divider"></div>
+
+          <h3 style="font-size:15px;font-weight:700;margin-bottom:14px">Ro'yxat</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Ism</th><th>Login</th><th>Parol</th><th>Amallar</th></tr>
+              </thead>
+              <tbody id="teachersList"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="builder-card">
+        <div class="builder-card-header">
+          <h2>🗃️ Ma'lumotlar boshqaruvi</h2>
+        </div>
+        <div class="builder-card-body">
+          <p style="color:var(--text-secondary);font-size:14px;margin-bottom:16px">
+            Barcha ma'lumotlar brauzerning localStorage-da saqlanadi.
+          </p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <button class="btn btn-outline" onclick="exportAllData()">⬇ Barcha ma'lumotlarni eksport qilish</button>
+            <button class="btn btn-danger" onclick="clearAllData()">🗑 Barcha natijalarni tozalash</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /teacher-content -->
+</div><!-- /panelSection -->
+
+<footer class="site-footer" style="margin-top:0">
+  <p>© 2025 Yangi Asr Universiteti · Kiberpedagogika markazi</p>
+</footer>
+
+<script src="js/storage.js"></script>
+<script src="js/teacher.js"></script>
+<script>
+// Show header nav when panel is visible
+const origShowPanel = showPanel;
+window.showPanel = function() {
+  origShowPanel();
+  document.getElementById('panelHeaderNav').style.display = 'flex';
+};
+
+// Additional settings functions
+function exportAllData() {
+  const data = {
+    tests: Storage.getTests(),
+    results: Storage.getResults(),
+    exportedAt: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `testplatforma_backup_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function clearAllData() {
+  if (!confirm('Barcha natijalar o\'chiriladi. Testlar saqlanib qoladi. Davom etasizmi?')) return;
+  localStorage.removeItem('qp_results');
+  showAlert('settingsAlert', 'success', '✅ Barcha natijalar o\'chirildi.');
+  renderSettings();
+}
+</script>
+</body>
+</html>
